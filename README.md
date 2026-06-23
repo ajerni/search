@@ -189,3 +189,5 @@ GET /api.php?from=2026-06-01&to=2026-06-23
 ## Login page
 
 When password protection is enabled, unauthenticated visitors see a login form plus a short overview of the underlying pipeline (Webhook, Trigger.dev, Exa.ai, Supabase).
+
+See it running live at [search.andierni.ch](https://search.andierni.ch)
