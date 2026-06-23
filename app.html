@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search Save</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --text: #1a1f36;
+      --muted: #5c6378;
+      --border: #e2e8f0;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --shadow: 0 10px 40px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at top left, #e0e7ff 0%, transparent 40%),
+        radial-gradient(circle at bottom right, #fce7f3 0%, transparent 35%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .page {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 3rem 1.25rem 4rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.75rem, 4vw, 2.25rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .search-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .search-form {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-btn {
+      padding: 0.9rem 1.35rem;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .search-btn:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .search-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .search-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .status {
+      min-height: 1.5rem;
+      margin-top: 0.85rem;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .status.error {
+      color: #b91c1c;
+    }
+
+    .results {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.25rem;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .result-header {
+      display: flex;
+      gap: 0.85rem;
+      align-items: flex-start;
+    }
+
+    .result-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .result-title {
+      margin: 0 0 0.35rem;
+      font-size: 1.1rem;
+      line-height: 1.35;
+    }
+
+    .result-title a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .result-title a:hover {
+      text-decoration: underline;
+    }
+
+    .result-url {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      word-break: break-all;
+      margin-bottom: 0.75rem;
+    }
+
+    .result-image {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 0.85rem;
+      border: 1px solid var(--border);
+    }
+
+    .highlight {
+      margin: 0;
+      padding: 0.85rem 1rem;
+      background: var(--bg);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      color: #334155;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 220px;
+      overflow: auto;
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    .logout-link {
+      display: inline-block;
+      margin-top: 0.75rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .logout-link:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.35rem;
+      box-shadow: var(--shadow);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 0.7rem 1rem;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .date-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: flex-end;
+    }
+
+    .date-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .date-field label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .date-input {
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .date-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .history-groups {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .history-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .history-group-header {
+      padding: 1rem 1.25rem;
+      background: linear-gradient(135deg, var(--accent-soft) 0%, #f8fafc 100%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .history-group-header h2 {
+      margin: 0 0 0.35rem;
+      font-size: 1.05rem;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .history-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .history-results {
+      display: grid;
+      gap: 0.75rem;
+      padding: 1rem 1.25rem 1.25rem;
+    }
+
+    .history-results .result-card {
+      box-shadow: none;
+      border-color: #edf2f7;
+      animation: none;
+    }
+
+    @media (max-width: 560px) {
+      .search-form {
+        flex-direction: column;
+      }
+
+      .search-btn {
+        width: 100%;
+      }
+
+      .date-form {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Search Save</h1>
+      <div style="display: flex; justify-content: center; margin-top: 1rem;">
+        <ol style="display: flex; gap: 1.5rem; align-items: center; list-style: none; padding: 0; margin: 0; font-size: 1.03rem;">
+          <li style="display: flex; flex-direction: column; align-items: center;">
+            <span style="font-weight: 600; color: var(--accent);">Webhook</span>
+            <span style="font-size: 0.93em; color: var(--muted);">Trigger event</span>
+          </li>
+          <li aria-hidden="true" style="font-size:1.8em; color: var(--accent-hover);">→</li>
+          <li style="display: flex; flex-direction: column; align-items: center;">
+            <span style="font-weight: 600; color: var(--accent);">trigger.dev</span>
+            <span style="font-size: 0.93em; color: var(--muted);">Automate workflow</span>
+          </li>
+          <li aria-hidden="true" style="font-size:1.8em; color: var(--accent-hover);">→</li>
+          <li style="display: flex; flex-direction: column; align-items: center;">
+            <span style="font-weight: 600; color: var(--accent);">exa.ai</span>
+            <span style="font-size: 0.93em; color: var(--muted);">Semantic search</span>
+          </li>
+          <li aria-hidden="true" style="font-size:1.8em; color: var(--accent-hover);">→</li>
+          <li style="display: flex; flex-direction: column; align-items: center;">
+            <span style="font-weight: 600; color: var(--accent);">Supabase</span>
+            <span style="font-size: 0.93em; color: var(--muted);">Save results</span>
+          </li>
+        </ol>
+      </div>
+      <p style="margin-top: 0.75rem; color: var(--muted); font-size: 1.01rem; text-align: center;">
+        <strong>Workflow:</strong> Webhook → Trigger.dev → Exa.ai Search → Supabase (auto-save)
+      </p>
+      <a class="logout-link" href="index.php?logout=1">Log out</a>
+    </header>
+
+    <nav class="tabs" aria-label="Views">
+      <button class="tab-btn active" type="button" data-tab="search">New Search</button>
+      <button class="tab-btn" type="button" data-tab="history">History</button>
+    </nav>
+
+    <div class="tab-panel active" id="panel-search">
+      <section class="search-card">
+        <form class="search-form" id="search-form">
+          <input
+            class="search-input"
+            id="search-input"
+            type="search"
+            placeholder="What would you like to search for?"
+            autocomplete="off"
+            required
+          >
+          <button class="search-btn" id="search-btn" type="submit">Search</button>
+        </form>
+        <div class="status" id="status" aria-live="polite"></div>
+      </section>
+
+      <section class="results" id="results" aria-live="polite"></section>
+    </div>
+
+    <div class="tab-panel" id="panel-history">
+      <section class="search-card">
+        <form class="date-form" id="history-form">
+          <div class="date-field">
+            <label for="date-from">From</label>
+            <input class="date-input" id="date-from" type="date" required>
+          </div>
+          <div class="date-field">
+            <label for="date-to">To</label>
+            <input class="date-input" id="date-to" type="date" required>
+          </div>
+          <button class="search-btn" id="history-btn" type="submit">Load searches</button>
+        </form>
+        <div class="status" id="history-status" aria-live="polite"></div>
+      </section>
+
+      <section class="history-groups" id="history-results" aria-live="polite"></section>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('search-form');
+    const input = document.getElementById('search-input');
+    const button = document.getElementById('search-btn');
+    const status = document.getElementById('status');
+    const resultsEl = document.getElementById('results');
+
+    const historyForm = document.getElementById('history-form');
+    const dateFrom = document.getElementById('date-from');
+    const dateTo = document.getElementById('date-to');
+    const historyBtn = document.getElementById('history-btn');
+    const historyStatus = document.getElementById('history-status');
+    const historyResultsEl = document.getElementById('history-results');
+
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    function todayIso() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function daysAgoIso(days) {
+      const date = new Date();
+      date.setDate(date.getDate() - days);
+      return date.toISOString().slice(0, 10);
+    }
+
+    dateFrom.value = daysAgoIso(7);
+    dateTo.value = todayIso();
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        tabButtons.forEach((item) => item.classList.toggle('active', item === btn));
+        tabPanels.forEach((panel) => {
+          panel.classList.toggle('active', panel.id === `panel-${tab}`);
+        });
+      });
+    });
+
+    function setStatus(el, message, isError = false) {
+      el.textContent = message;
+      el.classList.toggle('error', isError);
+    }
+
+    function ensureAuthorized(response) {
+      if (response.status === 401) {
+        window.location.href = 'index.php';
+        throw new Error('Session expired. Please log in again.');
+      }
+
+      return response;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function formatDateTime(value) {
+      if (!value) return '';
+      return new Date(value).toLocaleString();
+    }
+
+    function renderResult(item, index) {
+      const card = document.createElement('article');
+      card.className = 'result-card';
+      card.style.animationDelay = `${index * 60}ms`;
+
+      const iconSrc = item.favicon || item.image || '';
+      const highlight = Array.isArray(item.highlights) && item.highlights.length
+        ? item.highlights[0]
+        : '';
+
+      const showImage = item.image && item.image !== iconSrc;
+
+      card.innerHTML = `
+        <div class="result-header">
+          ${iconSrc ? `<img class="result-icon" src="${escapeHtml(iconSrc)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ''}
+          <div style="min-width:0; flex:1">
+            <h3 class="result-title">
+              <a href="${escapeHtml(item.url || '#')}" target="_blank" rel="noopener noreferrer">
+                ${escapeHtml(item.title || 'Untitled result')}
+              </a>
+            </h3>
+            <span class="result-url">${escapeHtml(item.url || '')}</span>
+          </div>
+        </div>
+        ${showImage ? `<img class="result-image" src="${escapeHtml(item.image)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ''}
+        ${highlight ? `<pre class="highlight">${escapeHtml(highlight)}</pre>` : ''}
+        ${item.publishedDate ? `<div class="meta-bar"><span>Published ${escapeHtml(new Date(item.publishedDate).toLocaleDateString())}</span></div>` : ''}
+      `;
+
+      return card;
+    }
+
+    function getResultItems(resultData) {
+      if (Array.isArray(resultData?.results)) {
+        return resultData.results;
+      }
+      if (Array.isArray(resultData?.output?.result?.results)) {
+        return resultData.output.result.results;
+      }
+      return [];
+    }
+
+    function getResultMeta(resultData) {
+      if (resultData?.searchTime != null || resultData?.costDollars != null) {
+        return resultData;
+      }
+      return resultData?.output?.result || null;
+    }
+
+    function renderResults(data) {
+      resultsEl.innerHTML = '';
+
+      const items = getResultItems(data);
+      if (!Array.isArray(items) || items.length === 0) {
+        resultsEl.innerHTML = '<div class="empty-state">No results found for this search.</div>';
+        return;
+      }
+
+      items.forEach((item, index) => {
+        resultsEl.appendChild(renderResult(item, index));
+      });
+
+      const meta = getResultMeta(data);
+      const parts = [];
+      if (typeof meta?.searchTime === 'number') {
+        parts.push(`Search took ${meta.searchTime.toFixed(0)} ms`);
+      }
+      if (meta?.costDollars?.total != null) {
+        parts.push(`Cost $${meta.costDollars.total.toFixed(4)}`);
+      }
+      if (parts.length) {
+        setStatus(status, `${items.length} result${items.length === 1 ? '' : 's'} · ${parts.join(' · ')}`);
+      } else {
+        setStatus(status, `${items.length} result${items.length === 1 ? '' : 's'}`);
+      }
+    }
+
+    function renderHistory(data) {
+      historyResultsEl.innerHTML = '';
+
+      const searches = data?.searches;
+      if (!Array.isArray(searches) || searches.length === 0) {
+        historyResultsEl.innerHTML = '<div class="empty-state">No saved searches found for this date range.</div>';
+        setStatus(historyStatus, `0 searches between ${data.from} and ${data.to}`);
+        return;
+      }
+
+      searches.forEach((search, groupIndex) => {
+        const group = document.createElement('article');
+        group.className = 'history-group';
+        group.style.animationDelay = `${groupIndex * 50}ms`;
+
+        const items = getResultItems(search.result);
+        const meta = getResultMeta(search.result);
+        const metaParts = [
+          formatDateTime(search.created),
+          `${items.length} result${items.length === 1 ? '' : 's'}`,
+        ];
+
+        if (typeof meta?.searchTime === 'number') {
+          metaParts.push(`${meta.searchTime.toFixed(0)} ms`);
+        }
+        if (meta?.costDollars?.total != null) {
+          metaParts.push(`$${meta.costDollars.total.toFixed(4)}`);
+        }
+
+        const header = document.createElement('header');
+        header.className = 'history-group-header';
+        header.innerHTML = `
+          <h2>${escapeHtml(search.searchterm || 'Untitled search')}</h2>
+          <div class="history-meta">${metaParts.map((part) => `<span>${escapeHtml(part)}</span>`).join('')}</div>
+        `;
+        group.appendChild(header);
+
+        const resultsWrap = document.createElement('div');
+        resultsWrap.className = 'history-results';
+
+        if (items.length === 0) {
+          resultsWrap.innerHTML = '<div class="empty-state" style="padding:1.25rem">No result items stored for this search.</div>';
+        } else {
+          items.forEach((item, index) => {
+            resultsWrap.appendChild(renderResult(item, index));
+          });
+        }
+
+        group.appendChild(resultsWrap);
+        historyResultsEl.appendChild(group);
+      });
+
+      setStatus(
+        historyStatus,
+        `${searches.length} saved search${searches.length === 1 ? '' : 'es'} between ${data.from} and ${data.to}`
+      );
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const searchterm = input.value.trim();
+      if (!searchterm) return;
+
+      button.disabled = true;
+      setStatus(status, 'Searching…');
+      resultsEl.innerHTML = '';
+
+      try {
+        const response = ensureAuthorized(await fetch('api.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ searchterm }),
+        }));
+
+        const data = await response.json();
+
+        if (!response.ok || data.success === false) {
+          throw new Error(data.error || data.message || `Request failed (${response.status})`);
+        }
+
+        renderResults(data);
+      } catch (error) {
+        setStatus(status, error.message || 'Something went wrong. Please try again.', true);
+        resultsEl.innerHTML = '<div class="empty-state">Could not load results.</div>';
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    historyForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const from = dateFrom.value;
+      const to = dateTo.value;
+      if (!from || !to) return;
+
+      if (from > to) {
+        setStatus(historyStatus, 'The start date must be on or before the end date.', true);
+        return;
+      }
+
+      historyBtn.disabled = true;
+      setStatus(historyStatus, 'Loading saved searches…');
+      historyResultsEl.innerHTML = '';
+
+      try {
+        const params = new URLSearchParams({ from, to });
+        const response = ensureAuthorized(await fetch(`api.php?${params.toString()}`));
+        const data = await response.json();
+
+        if (!response.ok || data.success === false) {
+          throw new Error(data.error || data.message || `Request failed (${response.status})`);
+        }
+
+        renderHistory(data);
+      } catch (error) {
+        setStatus(historyStatus, error.message || 'Could not load search history.', true);
+        historyResultsEl.innerHTML = '<div class="empty-state">Could not load saved searches.</div>';
+      } finally {
+        historyBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
