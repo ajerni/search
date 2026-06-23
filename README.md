@@ -2,7 +2,7 @@
 
 A small PHP web app with a modern frontend for semantic web search. Type a query, get rich results back in seconds, and browse past searches stored in Supabase.
 
-Behind the simple UI runs a production pipeline:
+Behind the simple UI runs a selfhosted production pipeline:
 
 **Webhook → Trigger.dev → Exa.ai → Supabase**
 
